@@ -58,7 +58,7 @@ def test_simplified_glyph_table_covers_this_repo_slips() -> None:
 
 def test_two_use_glyphs_are_not_in_the_table() -> None:
     """繁簡兩用的字不收進對照表，收了就會誤判——這是腳本 docstring 裡那條邊界。"""
-    for ch in "干台布内才了核床吃群系面注分占划":
+    for ch in "干台布内才了核床吃群系面注分占划准":
         assert ch not in zhv.SIMPLIFIED_TO_TRADITIONAL, f"{ch} 是兩用字，不該列為簡體專用"
 
 
