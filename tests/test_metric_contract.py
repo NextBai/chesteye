@@ -104,4 +104,4 @@ def test_coordinates_are_original_pixel_scale_not_canvas() -> None:
 
 def test_only_scored_classes_appear_in_real_rows() -> None:
     seen = {int(b[0]) for _, ps in evidence_rows() for b in parse(ps)}
-    assert seen and seen <= set(range(MAX_REAL_CLASS + 1)), f"出現不该計分的類別：{seen}"
+    assert seen and seen <= set(range(MAX_REAL_CLASS + 1)), f"出現不該計分的類別：{seen}"

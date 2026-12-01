@@ -100,7 +100,7 @@ GPU 測試不會拖垮 CI。
 
 | 腳本 | 檢查 |
 |---|---|
-| `repo_hygiene.py` | 六項：絕對路徑（Windows／POSIX home／Desktop）、死連結、超過 50 MB 的檔案、行尾一致性、憑證形狀字串、應排除內容 |
+| `repo_hygiene.py` | 七項：絕對路徑（Windows／POSIX home／Desktop）、死連結、超過 50 MB 的檔案、行尾一致性、憑證形狀字串、應排除內容、Coding Agent 檔 |
 | `zh_variant_scan.py` | 掃簡體字形並建議正字（本倉文件以繁體為主，中英術語混合） |
 | `path_depth_audit.py` | 審計用 `__file__` 推算倉庫根的寫法是否與檔案實際深度一致（移動檔案後最容易壞的一類 bug） |
 

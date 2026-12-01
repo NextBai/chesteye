@@ -14,10 +14,11 @@ import zh_variant_scan as zhv
 from _contract import EVIDENCE_CSV, REPO_ROOT, func_source, read_text
 
 
-def test_hygiene_registers_all_six_checks() -> None:
+def test_hygiene_registers_all_seven_checks() -> None:
     body = func_source("tools/repo_hygiene.py", "run_all")
     for fn in ("check_absolute_paths", "check_dead_links", "check_oversize",
-               "check_line_endings", "check_secrets", "check_excluded_content"):
+               "check_line_endings", "check_secrets", "check_excluded_content",
+               "check_agent_files"):
         assert hasattr(hygiene, fn), f"少了檢查 {fn}"
         assert fn in body, f"run_all() 沒把 {fn} 排進去，CI 不會擋"
 
@@ -45,7 +46,10 @@ def test_simplified_glyph_table_covers_this_repo_slips() -> None:
              (0x4EEC, 0x5011), (0x51E0, 0x5E7E), (0x9608, 0x95BE), (0x4E8E, 0x65BC),
              (0x575A, 0x5805), (0x573A, 0x5834), (0x5706, 0x5713), (0x4E13, 0x5C08),
              (0x8F6C, 0x8F49), (0x8BAD, 0x8A13), (0x7EC3, 0x7DF4), (0x8BEF, 0x8AA4),
-             (0x6CA1, 0x6C92), (0x62A0, 0x6473), (0x998F, 0x993E), (0x53D1, 0x767C)]
+             (0x6CA1, 0x6C92), (0x62A0, 0x6473), (0x998F, 0x993E), (0x53D1, 0x767C),
+             # 第四批：拿本倉字典去掃兄弟發布樹時發現的缺口
+             (0x51CF, 0x6E1B), (0x5219, 0x5247), (0x626B, 0x6383), (0x4FA5, 0x50E5),
+             (0x9971, 0x98FD), (0x8BE5, 0x8A72), (0x4ED3, 0x5009)]
     for simp, trad in slips:
         assert chr(simp) in table, f"對照表少了 {chr(simp)}（U+{simp:04X}）"
         assert ord(table[chr(simp)]) == trad, \
@@ -54,7 +58,7 @@ def test_simplified_glyph_table_covers_this_repo_slips() -> None:
 
 def test_two_use_glyphs_are_not_in_the_table() -> None:
     """繁簡兩用的字不收進對照表，收了就會誤判——這是腳本 docstring 裡那條邊界。"""
-    for ch in "干台布内才了核床吃群系面注分":
+    for ch in "干台布内才了核床吃群系面注分占划":
         assert ch not in zhv.SIMPLIFIED_TO_TRADITIONAL, f"{ch} 是兩用字，不該列為簡體專用"
 
 
@@ -74,7 +78,7 @@ def test_path_depth_audit_is_clean() -> None:
     """`audit()` 回傳全部 ROOT 表達式（第 4 欄是寫的值、第 5 欄是該深的值），相符才算過。"""
     rows = depth.audit(REPO_ROOT)
     bad = [r for r in rows if r[3] != r[4]]
-    assert rows, "一支 ROOT 表達式都沒扫到，代表規則壞了而不是通過"
+    assert rows, "一支 ROOT 表達式都沒掃到，代表規則壞了而不是通過"
     assert not bad, "`__file__` 推倉庫根的深度與實際深度不符：" + repr(bad)
 
 
