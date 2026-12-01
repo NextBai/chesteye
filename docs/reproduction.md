@@ -47,7 +47,7 @@ kaggle competitions download -c vinbigdata-chest-xray-abnormalities-detection
 
 ```bash
 pip install -U huggingface_hub
-hf download NextBai/vinbigdata-cxr-yolo26l --local-dir . --include "runs/detect/vinbig/**"
+hf download LawrenceBai/vinbigdata-cxr-yolo26l --local-dir . --include "runs/detect/vinbig/**"
 python scripts/fetch_data.py --verify-only        # 4 支權重 + 1 支證據檔都應顯示 OK
 ```
 

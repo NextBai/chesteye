@@ -136,7 +136,10 @@ def test_citation_and_repo_urls_are_the_same_everywhere() -> None:
     for rel in DOC_FILES:
         urls.update(re.findall(r"https://github\.com/[\w./-]+", read_text(rel)))
         urls.update(re.findall(r"https://huggingface\.co/[\w./-]+", read_text(rel)))
+    # GitHub 帳號是 NextBai，Hugging Face 帳號是 LawrenceBai（同一人的兩套身分）；
+    # 權重倉與結果板 Space 都用後者，白名單因此同時放行兩種命名空間。
     bad = [u for u in urls if not u.startswith(("https://github.com/NextBai/", "https://huggingface.co/NextBai/",
+                                               "https://huggingface.co/LawrenceBai/", "https://huggingface.co/spaces/LawrenceBai/",
                                                "https://huggingface.co/microsoft/", "https://github.com/ultralytics/",
                                                "https://github.com/facebookresearch/", "https://github.com/facebook/"))]
     assert not bad, f"文件出現非預期的自有 repo URL：{bad}"

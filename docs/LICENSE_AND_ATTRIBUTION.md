@@ -71,7 +71,7 @@ PNG、RAD-DINO feature cache（`data/` 全目錄）一律不進 git、不上 Hug
 ## 4. 本專案訓練的權重
 
 四支 YOLO26l 檢查點合計 212,278,852 bytes，放在 Hugging Face
-`NextBai/vinbigdata-cxr-yolo26l`（連結、位元組數與 SHA256 見
+`LawrenceBai/vinbigdata-cxr-yolo26l`（連結、位元組數與 SHA256 見
 [`../models/README.md`](../models/README.md)）。它們是訓練產出、不是原始資料，
 因此不受 §3 的影像散布限制約束；但請理解這是一項**有判斷成分的決定**：
 權重是在競賽標註上訓練得到的衍生成果，是否構成資料集的衍生著作各司法區見解不同，
