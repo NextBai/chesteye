@@ -20,6 +20,19 @@
   （對照表本身必然含簡體碼位）。
 * 有命中即 exit 1，讓 CI 擋下來。
 
+豁免標記（兩條，都要寫在來源裡，讓人看得見理由）
+--------------------------------------------------
+有些簡體碼位是「故意留著」的，不是滑字，改錯會弄壞功能。典型兩例：
+語言純度守衛的 `_SIMPLIFIED_HINTS` 清單（必須內嵌簡體特徵字才能比對）、
+以及「里程碑」這類「里」作繁體正字的詞（表裡 里→裡 對這類詞是誤判）。
+遇到這種情形不要從對照表刪字——刪掉就再也擋不住真正的滑字——而是標豁免：
+
+* 單行：在該行加註解 `zh-variant:allow`（`.md` 用 `<!-- zh-variant:allow -->`）。
+* 區塊：從 `zh-variant:allow-begin` 那行起到 `zh-variant:allow-end` 為止全部豁免，
+  適合一整段測試資料或對照表。
+
+標記本身不含簡體碼位，所以豁免是就地可查的；新增豁免時請一併寫上原因。
+
 用法
 ----
     python tools/zh_variant_scan.py                 # 掃全倉
@@ -119,7 +132,20 @@ SIMPLIFIED_TO_TRADITIONAL = {
     # 第三批：用 OpenCC s2t 逐檔 diff 找出的漏網字形（兩用字不收，見下方剔除清單）
     "训": "訓", "练": "練", "误": "誤", "没": "沒", "抠": "摳", "馏": "餾",
     # 第四批：跨倉 OpenCC 逐字 diff 才抓到的漏網字形（占＝占卜為繁體正字，故不收）
-    "减": "減", "则": "則", "扫": "掃", "侥": "僥", "饱": "飽", "该": "該", "仓": "倉", }
+    "减": "減", "则": "則", "扫": "掃", "侥": "僥", "饱": "飽", "该": "該", "仓": "倉",
+    # 第五批：2026-12-01 把本倉字典拿去掃「個人網站＋四棵研究倉」全樹做逐字 diff 後
+    # 補齊的缺口。這一批會漏收是因為那些字只出現在兄弟倉的語料（醫療術語、物流與
+    # 常用動詞），本倉根本沒有該字型可trigger——字典缺口的代價是隔壁倉的同類滑字
+    # 連本倉的閘門也擋不住，所以以全樹為準而不是以單倉為準。
+    # 刻意仍不收的兩用／合法異體：游（游泳）、灶、床、群、峰、吃、占、干、台、内、划
+    # （「划」在划拨、划伤裡為繁體正字）——收了會誤判，見剔除清單與兩用字測試。
+    "动": "動", "触": "觸", "装": "裝", "纹": "紋", "医": "醫", "驶": "駛",
+    "馆": "館", "颤": "顫", "队": "隊", "闭": "閉", "铅": "鉛", "铃": "鈴",
+    "钉": "釘", "辽": "遼", "跃": "躍", "货": "貨", "诊": "診", "认": "認",
+    "营": "營", "脏": "臟", "脉": "脈", "肿": "腫", "缴": "繳", "疗": "療",
+    "桩": "樁", "怀": "懷", "张": "張", "开": "開", "导": "導", "宽": "寬",
+    "学": "學", "壳": "殼", "变": "變", "写": "寫", "亲": "親", "产": "產",
+    "习": "習", "业": "業", "么": "麼", }
 # 明確剔除：碼位與繁體正字相同、或繁簡兩用的條目
 for _k in ("站", "彩", "那", "守", "宿", "座", "念", "意", "成", "指", "排", "括"):
     SIMPLIFIED_TO_TRADITIONAL.pop(_k, None)
@@ -132,7 +158,11 @@ TEXT_SUFFIXES = {".md", ".json", ".yml", ".yaml", ".txt", ".py", ".cfg", ".ini",
                  ".toml", ".mmd"}
 # 沒有副檔名但確實是文字的倉庫檔（副檔名清單抓不到，漏過一次）
 NAME_TARGETS = {".gitignore", ".gitattributes", "LICENSE", "NOTICE"}
-SKIP_DIR_PARTS = {"archive", ".git", "__pycache__", ".venv"}
+SKIP_DIR_PARTS = {"archive", ".git", "__pycache__", ".venv", ".pytest_cache"}
+
+ALLOW_LINE = "zh-variant:allow"
+ALLOW_BEGIN = "zh-variant:allow-begin"
+ALLOW_END = "zh-variant:allow-end"
 
 
 def iter_targets(bases: list[Path]) -> list[Path]:
@@ -157,15 +187,30 @@ def iter_targets(bases: list[Path]) -> list[Path]:
 def scan_file(path: Path) -> list[tuple[int, list[str], str]]:
     hits: list[tuple[int, list[str], str]] = []
     text = path.read_text(encoding="utf-8", errors="ignore")
+    inside_allow = False
     for lineno, line in enumerate(text.splitlines(), 1):
+        if ALLOW_BEGIN in line:
+            inside_allow = True
+            continue
+        if ALLOW_END in line:
+            inside_allow = False
+            continue
+        if inside_allow or ALLOW_LINE in line:
+            continue
         bad = sorted({ch for ch in line if ch in SIMPLIFIED_TO_TRADITIONAL})
         if bad:
             hits.append((lineno, bad, line.strip()[:100]))
     return hits
 
 
-def main(argv: list[str]) -> int:
-    bases = [ (REPO_ROOT / a).resolve() for a in argv ] or [REPO_ROOT]
+def _as_repo_path(target: str | Path) -> Path:
+    """把字串或 `pathlib.Path` 都解析成倉庫內的絕對路徑（讓本檔也能被 import 當成函式用）."""
+    p = Path(target)
+    return p.resolve() if p.is_absolute() else (REPO_ROOT / p).resolve()
+
+
+def main(argv: list[str | Path]) -> int:
+    bases = [_as_repo_path(a) for a in argv] or [REPO_ROOT]
     for base in bases:
         if not base.exists():
             print(f"[FATAL] 找不到掃描目標：{base}", file=sys.stderr)
