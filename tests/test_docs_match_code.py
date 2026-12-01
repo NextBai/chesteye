@@ -137,8 +137,9 @@ def test_citation_and_repo_urls_are_the_same_everywhere() -> None:
         urls.update(re.findall(r"https://github\.com/[\w./-]+", read_text(rel)))
         urls.update(re.findall(r"https://huggingface\.co/[\w./-]+", read_text(rel)))
     # GitHub 帳號是 NextBai，Hugging Face 帳號是 LawrenceBai（同一人的兩套身分）；
-    # 權重倉與結果板 Space 都用後者，白名單因此同時放行兩種命名空間。
-    bad = [u for u in urls if not u.startswith(("https://github.com/NextBai/", "https://huggingface.co/NextBai/",
+    # 權重倉與結果板 Space 都用後者。白名單刻意不放行 huggingface.co/NextBai/，
+    # 那樣一旦哪天又寫錯命名空間，這條測試會直接擋下來。
+    bad = [u for u in urls if not u.startswith(("https://github.com/NextBai/",
                                                "https://huggingface.co/LawrenceBai/", "https://huggingface.co/spaces/LawrenceBai/",
                                                "https://huggingface.co/microsoft/", "https://github.com/ultralytics/",
                                                "https://github.com/facebookresearch/", "https://github.com/facebook/"))]
