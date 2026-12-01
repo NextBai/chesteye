@@ -195,7 +195,7 @@ def _collection_census() -> tuple[int, int]:
 def test_documented_test_distribution_is_not_stale() -> None:
     """把文件寫的 pass／skip 快照跟實際收集數對帳。
 
-    不釘死 89 這個數——只驗恆等式 `passed + skipped == 收集 id 數 + 整檔跳過數`。
+    不釘死某個快照數字——只驗恆等式 `passed + skipped == 收集 id 數 + 整檔跳過數`。
     加了測試而文件沒跟著改，等式立刻不成立。為甚麼不直接跑一次 pytest 讀總結行？
     因為 skip 數取決於這台機器有沒有本地 PNG／特徵快取，那樣會把「資料齊全的開發機」
     判成失敗；收集數則與資料無關，兩邊都穩定。四份文件的快照彼此也必須是同一組數字。

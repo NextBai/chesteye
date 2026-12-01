@@ -3,7 +3,8 @@ name: CI
 # 這個倉的 CI 不需要 GPU、不需要資料集、也不需要權重——三件事都被刻意設計過：
 #   * `requirements-test.txt` 是 CPU 清單（無 torch），`test_publication_gate.py` 釘住這件事
 #   * `src/detect/*.py` 延遲 import torch，`test_inference_contract.py` 用乾淨直譯器檢查
-#   * 資料相關測試在找不到 PNG／parquet 時 skip，而不是 fail（見 docs/PROJECT_STRUCTURE.md §2）
+#   * 需要本地特徵快取的測試在缺席時 skip，而不是 fail；YOLO 匯出測試用合成 workspace 實跑
+#     （見 docs/PROJECT_STRUCTURE.md §2）
 # 因此這裡跑的是「契約」：提交檔格式、常數、文件與程式碼的一致性，以及三支倉庫閘門。
 
 on:

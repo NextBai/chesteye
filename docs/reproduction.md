@@ -141,7 +141,7 @@ python -m src.detect.wbf_ensemble \
 ```bash
 python -m pip install -r requirements-test.txt     # CPU only，不含 torch
 python -m compileall -q src tests tools infer_one.py
-python -m pytest                                   # 89 passed／23 skipped
+python -m pytest                                   # 104 passed／11 skipped
 python tools/repo_hygiene.py && python tools/zh_variant_scan.py && python tools/path_depth_audit.py
 ```
 
@@ -150,9 +150,14 @@ python tools/repo_hygiene.py && python tools/zh_variant_scan.py && python tools/
 既讀原始碼也讀檔案位元組，只有在真正的 Windows 檔案系統與行尾行為下走一遍，才敢說這份測試不含
 POSIX 假設。
 
-CI 上的 23 個 skip 與 GPU 無關——22 個是本地 train PNG／特徵快取缺席，1 個是
-`test_yolo_train_frozenbn.py` 要碰真實的 `torch.nn.Module`，逐條拆解見
-[`PROJECT_STRUCTURE.md`](PROJECT_STRUCTURE.md) §2。`@pytest.mark.gpu` 在 `pyproject.toml`
+CI 上的 11 個 skip 與 GPU 無關——10 個是本地 RAD-DINO 特徵快取缺席
+（`test_features_dataset.py`，那些 `.npy` 是競賽影像的衍生物，不進倉也無法憑空生成）、
+1 個是 `test_yolo_train_frozenbn.py` 要碰真實的 `torch.nn.Module`，逐條拆解見
+[`PROJECT_STRUCTURE.md`](PROJECT_STRUCTURE.md) §2。YOLO 匯出的兩支測試不屬於這一類：
+`test_yolo_export.py` 與 `test_yolo_export_rare.py` 在 tmp 目錄合成假 PNG 與假標籤表，把
+`src.config` 的 `PNG_DIR`／`META_DIR`／`OUT`／`TRAIN_CSV` 指過去後實跑一次匯出，所以本節
+開頭那條 `python -m pytest` 在還沒下載任何授權資料的機器上就會實跑，而不是整檔 skip。
+`@pytest.mark.gpu` 在 `pyproject.toml`
 註冊、由 `tests/conftest.py` 實作，但目前沒有任何測試使用它：需要權重與顯卡的驗證留在本檔
 的指令裡，由人在有卡的機器上執行。
 

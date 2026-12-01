@@ -71,7 +71,7 @@ src/eval/                診斷探針（不產出提交檔）
 | `test_annotations.py` | 多醫師 WBF 融合、座標與類別處理 |
 | `test_features_dataset.py` | 特徵快取的讀取／對齊（不觸 GPU） |
 | `test_stage1.py` | gate 閾值模式與判定 |
-| `test_yolo_export.py` / `test_yolo_export_rare.py` | YOLO 標籤匯出、80/20 切分、R11–R17 稀有子集 |
+| `test_yolo_export.py` / `test_yolo_export_rare.py` | YOLO 標籤匯出、80/20 分層切分、R11–R17 稀有子集與專家類別過濾（合成 workspace，免本地資料） |
 | `test_yolo_infer.py` | 提交檔生成、佔位列、座標空間 |
 | `test_rerank.py` | re-rank 公式與 alpha |
 | `test_specialist_merge.py` | class-0 置換邊界 |
@@ -85,11 +85,19 @@ src/eval/                診斷探針（不產出提交檔）
 
 測試的設計原則：**不需要 GPU、不需要資料也能跑**。凡涉及 DICOM／PNG／特徵的測試都用
 合成的小張量或暫存檔，真的需要本地檔案的則在缺席時 skip 而非 fail。以
-`requirements-test.txt` 裝出的乾淨環境跑，分佈是 **89 passed／23 skipped**，而 23 個
-skip 全數與 GPU 無關：22 個是 train PNG／特徵快取缺席（`test_features_dataset.py`、
-`test_yolo_export.py`、`test_yolo_export_rare.py`），1 個是 `test_yolo_train_frozenbn.py`
-要碰真實的 `torch.nn.Module`（CPU 版就夠，但 torch 不在 CPU 清單裡）。skipped 不是債——
-拿到資料的那台機器上這些斷言照樣會跑。
+`requirements-test.txt` 裝出的乾淨環境跑，分佈是 **104 passed／11 skipped**，11 個 skip
+全數與 GPU 無關：10 個是 `test_features_dataset.py` 要讀本地 RAD-DINO 特徵快取（`.npy`
+檔，競賽影像的衍生物，不在倉裡也不進倉），1 個是 `test_yolo_train_frozenbn.py` 要碰真實
+的 `torch.nn.Module`（CPU 版就夠，但 torch 不在 CPU 清單裡）。skipped 不是債——拿到
+特徵快取的那台機器上這些斷言照樣會跑。
+
+兩支 YOLO 匯出測試（`test_yolo_export.py`、`test_yolo_export_rare.py`）2026-12-01 起不再
+屬於「要本地資料才跑」那一類：它們在 pytest 的 tmp 目錄自己蓋一套假 workspace（1×1 假
+PNG、假 `fused_boxes.parquet`／`image_meta.parquet`、假 `train.csv`），把 `src.config` 的
+`PNG_DIR`／`META_DIR`／`OUT`／`TRAIN_CSV` 指過去之後真的執行一次匯出，再驗切分、標籤格式、
+hardlink、`data.yaml` 與冪等性。代價是這些斷言證明的是**機制**而非 shipped 資料集的實際
+規模（例如 R11–R17 子集到底有幾張圖），後者由 `docs/reproduction.md` 的指令在有資料的
+機器上覆核。好處是 clean checkout 與 CI 都確實跑過這段管線，而且完全不碰受授權限制的資料。
 
 `@pytest.mark.gpu` 在 `pyproject.toml` 註冊、由 `tests/conftest.py` 實作成「缺 torch 或缺
 CUDA 裝置即 skip」。**目前沒有任何測試帶這個標記**：需要權重與顯卡的驗證留在
