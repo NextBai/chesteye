@@ -141,7 +141,7 @@ python -m src.detect.wbf_ensemble \
 ```bash
 python -m pip install -r requirements-test.txt     # CPU only，不含 torch
 python -m compileall -q src tests tools infer_one.py
-python -m pytest                                   # 104 passed／11 skipped
+python -m pytest                                   # 105 passed／11 skipped
 python tools/repo_hygiene.py && python tools/zh_variant_scan.py && python tools/path_depth_audit.py
 ```
 

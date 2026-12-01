@@ -90,7 +90,7 @@ val mAP@0.4 ≈ 0.1993, which tracks private, not public).
 git clone https://github.com/NextBai/vinbigdata-cxr-detection.git
 cd vinbigdata-cxr-detection
 python -m pip install -r requirements-test.txt   # CPU only — tests and gates
-python -m pytest                                 # 104 passed, 11 skipped (skips need the local feature cache or torch, not a GPU)
+python -m pytest                                 # 105 passed, 11 skipped (skips need the local feature cache or torch, not a GPU)
 python tools/repo_hygiene.py && python tools/zh_variant_scan.py
 ```
 

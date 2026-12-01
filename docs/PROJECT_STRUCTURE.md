@@ -82,10 +82,11 @@ src/eval/                診斷探針（不產出提交檔）
 | `test_docs_match_code.py` | 文件聲明的路徑、頭號數字、權重表與旗標鏈逐字對照倉庫實體（用 AST 讀原始碼，不執行 torch） |
 | `test_publication_gate.py` | 檔案系統事實：無 DICOM／PNG／權重、證據檔大小與 SHA256、CPU 與 GPU 依賴清單切分 |
 | `test_repo_gates.py` | 直接 import §3 那三支閘門，讓違規條目列在 pytest 輸出裡而不是只留在 stdout |
+| `test_url_allowlist.py` | 倉裡每個 Markdown 的 GitHub／Hugging Face 連結只能落在自有資產（repo／model／Space）、四條兄弟倉索引或列名上游；純字串前綴比對，不連網 |
 
 測試的設計原則：**不需要 GPU、不需要資料也能跑**。凡涉及 DICOM／PNG／特徵的測試都用
 合成的小張量或暫存檔，真的需要本地檔案的則在缺席時 skip 而非 fail。以
-`requirements-test.txt` 裝出的乾淨環境跑，分佈是 **104 passed／11 skipped**，11 個 skip
+`requirements-test.txt` 裝出的乾淨環境跑，分佈是 **105 passed／11 skipped**，11 個 skip
 全數與 GPU 無關：10 個是 `test_features_dataset.py` 要讀本地 RAD-DINO 特徵快取（`.npy`
 檔，競賽影像的衍生物，不在倉裡也不進倉），1 個是 `test_yolo_train_frozenbn.py` 要碰真實
 的 `torch.nn.Module`（CPU 版就夠，但 torch 不在 CPU 清單裡）。skipped 不是債——拿到
