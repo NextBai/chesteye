@@ -1,0 +1,150 @@
+{
+  "schema": "vinbigdata-cxr-detection-manifest/1.0",
+  "generated": "2026-12-01",
+  "policy": {
+    "language_note": "license_verified 的語義：true = 2026-12-01 以瀏覽器實際讀取來源頁面確認；false = 留存資產中有記載但本倉未曾實際查核。",
+    "datasets_never_shipped": "原始競賽資料與由其衍生的 PNG／feature cache 一律不進 git，只由本腳本指引取得與重建。",
+    "weights_shipped_via_hugging_face": "訓練產出的 4 支權重不放 GitHub，放 Hugging Face model repo，並由 --verify-only 比對 SHA256。"
+  },
+  "datasets": [
+    {
+      "name": "VinBigData Chest X-ray Abnormalities Detection",
+      "role": "唯一訓練與評估資料集（本倉所有 LB 數字都由它產生）",
+      "source": "Kaggle competition: vinbigdata-chest-xray-abnormalities-detection",
+      "homepage": "https://www.kaggle.com/competitions/vinbigdata-chest-xray-abnormalities-detection",
+      "url_verified": true,
+      "acquisition": "需 Kaggle 帳號並在競賽頁同意規則後，用 kaggle CLI：kaggle competitions download -c vinbigdata-chest-xray-abnormalities-detection",
+      "license": "Kaggle Competition Rules（非 OSI 授權；屬競賽條款）",
+      "license_verified": true,
+      "license_osi_approved": false,
+      "redistribution": "禁止。規則原文：You agree not to transmit, duplicate, publish, redistribute or otherwise provide or make available the Competition Data to any party not participating in the Competition.",
+      "code_sharing": "規則允許公開分享 Derived code（Public Code Sharing 條款），並要求以 OSI-approved 授權釋出；本倉程式碼因此可公開。",
+      "size_reported_on_page": "205.96 GB（檔案格式 dicom, csv）",
+      "composition": {
+        "images_total": 18000,
+        "train_images": 15000,
+        "test_images": 3000,
+        "format": "DICOM（去識別化後胸XR，postero-anterior）",
+        "annotation": "train.csv 每個 object 一列（10 columns），部分影像有多個 object；由資深放射科醫師經 VinLab 標註",
+        "provenance": "來源為越南兩家醫院的去識別化胸XR研究；資料集本身出自 VinDr-CXR 論文的建置流程"
+      },
+      "expected_paths": {
+        "raw_root": "vinbigdata-chest-xray-abnormalities-detection/",
+        "train_csv": "vinbigdata-chest-xray-abnormalities-detection/train.csv",
+        "sample_submission": "vinbigdata-chest-xray-abnormalities-detection/sample_submission.csv",
+        "train_dicom_dir": "vinbigdata-chest-xray-abnormalities-detection/train/",
+        "test_dicom_dir": "vinbigdata-chest-xray-abnormalities-detection/test/"
+      },
+      "citation": "VinBigData. VinBigData Chest X-ray Abnormalities Detection. Kaggle. https://www.kaggle.com/competitions/vinbigdata-chest-xray-abnormalities-detection（2026-12-01 查詢；競賽頁提供作者建議引用格式，年份依該頁為準，本倉不自行推斷）"
+    }
+  ],
+  "external_models": [
+    {
+      "name": "microsoft/rad-dino",
+      "role": "凍結影像編碼器：Stage-1 any-finding gate 的特徵來源（從不產生 box）",
+      "license": "MIT",
+      "license_verified": true,
+      "license_source": "https://huggingface.co/microsoft/rad-dino/raw/main/README.md（2026-12-01 讀得 license_name: mit 與 **License:** [MIT](./LICENSE) 兩處宣告；GitHub microsoft/RAD-DINO 的 LICENSE 原始檔為 404，故授權以模型卡為準）",
+      "lineage": "Model card 記載 Finetuned from model: dinov2-base；facebookresearch/dinov2 的 LICENSE 原文 2026-12-01 查核為 Apache License Version 2.0",
+      "paper": "Exploring scalable medical image encoders beyond text supervision（arXiv:2401.10815；2026-12-01 以 arXiv API 照標題查得該編號，首次提交 2024-01-19，現為 v3。先前記錄的 arXiv:2311.13668 為錯誤編號，已改）",
+      "acquisition": "pip install rad-dino 或 transformers AutoModel.from_pretrained(\"microsoft/rad-dino\")",
+      "shipped_in_repo": false
+    },
+    {
+      "name": "ultralytics YOLO26l（預訓練起始權重）",
+      "role": "偵測器主幹，fine-tune 的起點",
+      "license": "AGPL-3.0",
+      "license_verified": true,
+      "license_source": "https://raw.githubusercontent.com/ultralytics/ultralytics/main/LICENSE（2026-12-01 讀得首行 GNU AFFERO GENERAL PUBLIC LICENSE / Version 3）；PyPI 的 ultralytics 8.4.83 條目 license 欄同為 AGPL-3.0，classifiers 為 AGPLv3+",
+      "note": "2026-12-01 開頁讀取 ultralytics repo 的 LICENSE 檔，內容為 GNU AFFERO GENERAL PUBLIC LICENSE 全文。本倉程式碼為其衍生作品，因此同樣以 AGPL-3.0 釋出。",
+      "acquisition": "pip install ultralytics==8.4.83（本倉 requirements.txt 鎖定版本）",
+      "shipped_in_repo": false
+    },
+    {
+      "name": "facebook/sam3",
+      "role": "延後路徑（C1 mask→tight-bbox 精修），未進入 FINAL 鏈",
+      "license": "other（Hugging Face 上的自訂條款，非 OSI）",
+      "license_verified": true,
+      "gated": true,
+      "gated_note": "HF 模型頁標示 Gated model，需接受條款並取得授權後才可下載",
+      "acquisition": "需自行在 Hugging Face 同意 facebook/sam3 條款並 huggingface-cli login",
+      "shipped_in_repo": false
+    }
+  ],
+  "project_weights_not_shipped_here": [
+    {
+      "name": "yolo26l_imgsz1024-2/best.pt",
+      "role": "baseline（全集訓練）— 7-way WBF 的 base-best 成員",
+      "bytes": 53068449,
+      "sha256": "a9609fe7078b04a3e87b4940f4904792b0c7c3b79d6603f4bf37602ef51b0960",
+      "expected_path": "runs/detect/vinbig/yolo26l_imgsz1024-2/weights/best.pt",
+      "hf": "見 models/README.md"
+    },
+    {
+      "name": "yolo26l_imgsz1024-2/last.pt",
+      "role": "baseline 最後一輪 checkpoint — epoch 異質性成員",
+      "bytes": 53068449,
+      "sha256": "03a983c83693aaa804f654c6b1b3162192e2a2c001218470da75bf7438a2fd3b",
+      "expected_path": "runs/detect/vinbig/yolo26l_imgsz1024-2/weights/last.pt",
+      "hf": "見 models/README.md"
+    },
+    {
+      "name": "rare_finetune/best.pt",
+      "role": "稀有標註者（R11–R17）子集微調 — 資料異質性成員",
+      "bytes": 53062433,
+      "sha256": "b0dccbd1dc4a3df9ab2a61c9a40a93fd6e1be06c4b1bc21bd3ab0820b0e94caf",
+      "expected_path": "runs/detect/vinbig/rare_finetune/weights/best.pt",
+      "hf": "見 models/README.md"
+    },
+    {
+      "name": "aortic_specialist/best.pt",
+      "role": "class 0 & 2 專家模型 — 類別異質性成員",
+      "bytes": 53079521,
+      "sha256": "f6bd04eeff7744ce93d6544f0722e55eab8f17d15c66d729d903b6dac83acdf8",
+      "expected_path": "runs/detect/vinbig/aortic_specialist/weights/best.pt",
+      "hf": "見 models/README.md"
+    }
+  ],
+  "derived_artifacts_rebuildable": [
+    {
+      "path": "data/processed/png/{train,test}/{image_id}.png",
+      "how": "python -m src.data.preprocess --split all --workers 20",
+      "measured_shape": "(H,W,3) uint8，原生解析度（中位約 2336x2836），無損"
+    },
+    {
+      "path": "data/processed/meta/fused_boxes.parquet",
+      "how": "python -m src.data.annotations",
+      "measured": "24,786 框（由 36,094 列原始標註經 WBF IoU 0.55 融合）"
+    },
+    {
+      "path": "data/processed/meta/image_meta.parquet",
+      "how": "python -m src.data.annotations",
+      "measured": "15,000 列；any-finding 4,394（29.3%）"
+    },
+    {
+      "path": "data/features/{split}/{image_id}.npy",
+      "how": "python -m src.data.features --split all --batch 96 --loaders 16",
+      "measured_shape": "(1369, 768) float16"
+    },
+    {
+      "path": "data/processed/meta/stage1_threshold.json",
+      "how": "python -m src.detect.stage1_classifier --threshold recall95（預設是 f1，務必顯式帶旗標）",
+      "measured": "recall95: τ=0.1232 → 1,001 finding / 1,999 no-finding；f1: τ=0.44 → 785 finding"
+    }
+  ],
+  "evidence_shipped": [
+    {
+      "path": "docs/evidence/sub_wbf7_raretta_iou025.csv",
+      "role": "FINAL 提交檔（公榜 0.253 / 私榜 0.274），可直接上傳 Kaggle 自行驗證",
+      "bytes": 1480716,
+      "sha256": "157c0c99054e79be1880d1ac4d36218a964949cfb07423badab81cfeacaf2bda",
+      "measured_rows": 3000,
+      "measured_no_finding_rows": 1999,
+      "measured_rows_with_boxes": 1001,
+      "measured_total_boxes": 37971,
+      "measured_classes_present": 14,
+      "box_contains_raw_dicom": false,
+      "note": "內容為類別、信心與邊界框座標；不含 DICOM 影像、不含病人 identifiable 資訊（來源已去識別化）"
+    }
+  ]
+}

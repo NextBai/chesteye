@@ -1,0 +1,41 @@
+# --- Kaggle 競賽原始資料（授權禁止再散佈，見 data/MANIFEST.json）---
+# 注意：不要寫 /Data/。Windows 大小字不敏感，/Data/ 會把整個 data/ 蓋掉，
+# 下面兩條 ! 從此不生效（另一個倉踩過）。要擋大小字變體請用 /data/ 本身。
+/vinbigdata-chest-xray-abnormalities-detection/
+*.zip
+
+# --- 衍生產出（由 src/ 重建，一律不進版本控制）---
+/data/*
+!/data/MANIFEST.json
+!/data/README.md
+/runs/
+
+# --- 訓練權重與模型卡（放 Hugging Face，不放 GitHub）---
+/models/*
+!/models/README.md
+*.pt
+*.pth
+*.safetensors
+
+# --- 生成的陣列／表格檔 ---
+*.npy
+*.parquet
+
+# --- 根目錄的提交檔：可從 scripts + src 重建，唯一例外是 docs/evidence/ 的證據檔 ---
+/sub_*.csv
+/submission_*.csv
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+
+# --- 環境／作業系統 ---
+.env
+.DS_Store
+Thumbs.db

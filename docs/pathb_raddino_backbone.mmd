@@ -1,0 +1,33 @@
+%% VinBigData CXR — Path B: RAD-DINO as detection backbone
+%% L3 architecture refactor blueprint (2026-07-02)
+%% Probe gate PASSED: patch-level in_box OOF AUC 0.9345
+
+flowchart TB
+    subgraph DECISION["架構抉擇:融合方式"]
+        direction TB
+        OPT1["方案一:凍結 RAD-DINO + 自建輕量 neck/head<br/>RAD-DINO (37x37,768) 凍結<br/>→ 3-scale FPN (P3/P4/P5 from 37x37)<br/>→ anchor-free detect head<br/>優:真骨幹替換,純醫學特徵<br/>劣:脫離 ultralytics,自寫訓練迴圈,易錯"]
+        OPT2["方案二:RAD-DINO 特徵 + YOLO26l 雙骨幹融合<br/>YOLO26l CNN 原骨幹(可訓)<br/>+ RAD-DINO 凍結特徵(37x37,768)<br/>→ 尺度對齊 → 特徵融合 cat<br/>→ YOLO neck + head<br/>優:沿用 ultralytics 訓練框架,低工程風險<br/>劣:非純骨幹替換,融合權重須調"]
+        OPT2["✅ 方案二採用:residual-add 注入(非 cat)<br/>RAD-DINO 凍結 → 1x1 proj → P5/32<br/>residual ADD(gamma=0 初始=baseline)<br/>優:零 channel 改動/下行有界/增強非替換<br/>劣:非純骨幹替換(可接受)"]:::done
+        OPT1 -.推薦先試.-> OPT2
+    end
+
+    subgraph PIPE["執行鏈(方案二)"]
+        direction TB
+        P1["1. yolo_export 重建 YOLO labels<br/>(train PNG 已重建 15000)"]
+        P2["2. features.py 重算 train features<br/>(15000 圖 RAD-DINO cache,~7min)"]
+        P3["3. 寫融合模組 RADDinoFuse<br/>RAD-DINO (37,37,768) reshape<br/>→ 對齊 YOLO P3/P4/P5 尺度<br/>→ cat 融合進 YOLO neck"]
+        P4["4. yolo_train 改裝融合骨幹<br/>凍結 RAD-DINO 分支<br/>訓 YOLO CNN 分支+neck+head<br/>ep60 imgsz1024"]
+        P5["5. yolo_infer 融合模型推理 test"]
+        P6["6. Kaggle 雙分驗證<br/>目標 private > 0.222"]
+        P1 --> P2 --> P3 --> P4 --> P5 --> P6
+    end
+
+    subgraph RISK["風險點"]
+        R1["R1:特徵尺度對齊<br/>37x37 vs YOLO P3(128)P4(64)P5(32)<br/>須上採樣/投影,資訊可能失真"]
+        R2["R2:凍結 vs 可訓<br/>RAD-DINO 凍結省算力但無法域適應<br/>可訓則 86M 參數+YOLO 雙倍訓練成本"]
+        R3["R3:非保證增益<br/>probe 0.9345 是線性探針<br/>完整融合可能不如 YOLO 自帶 ImageNet 骨幹"]
+        R4["R4:三模型約束<br/>RAD-DINO 已列三模型內,合規<br/>但若融合後算'新架構'須確認不違約"]
+    end
+
+    DECISION --> PIPE
+    PIPE --> RISK

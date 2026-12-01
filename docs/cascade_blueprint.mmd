@@ -1,0 +1,52 @@
+%%{init: {'theme':'base','themeVariables':{'primaryColor':'#1f2937','primaryTextColor':'#f9fafb','primaryBorderColor':'#374151','lineColor':'#9ca3af','fontSize':'14px'}}}%%
+flowchart TB
+    classDef io fill:#0f172a,color:#e2e8f0,stroke:#334155
+    classDef exist fill:#064e3b,color:#d1fae5,stroke:#10b981
+    classDef done fill:#1e3a8a,color:#bfdbfe,stroke:#3b82f6
+    classDef todo fill:#7c2d12,color:#fed7aa,stroke:#f97316
+    classDef deferred fill:#374151,color:#d1d5db,stroke:#6b7280,stroke-dasharray: 4 4
+
+    subgraph DATA["既有資料層（複用，不動）"]
+        PNG["data/processed/png/{split}/{id}.png<br/>原生解析度 lossless<br/>train15000+test3000"]:::exist
+        FBOX["fused_boxes.parquet<br/>image_id,class_id,score<br/>x_min,y_min,x_max,y_max 原生px"]:::exist
+        META["image_meta.parquet<br/>4394 any-finding (29.3%)"]:::exist
+    end
+
+    subgraph STAGE1["Stage 1 — RAD-DINO gate（複用既有）"]
+        S1["stage1_classifier.py<br/>RAD-DINO 凍結 mean-pool→LogReg<br/>AUC 0.982 threshold 0.44<br/>pred=0 發 No-finding 跳過 YOLO"]:::exist
+    end
+
+    subgraph DET["YOLO26l 主偵測器（唯一 box 生產者）"]
+        YEXP["yolo_export.py → data/yolo/ YOLO 格式"]:::exist
+        YTRAIN["YOLO26l imgsz1024 ep60<br/>val mAP@0.5=0.382<br/>cls_pw=0.5 + copy_paste=0.1"]:::exist
+        YW["YOLO26 box+conf+cls<br/>（r.boxes.xyxy 原圖 px，禁 canvas 投影）"]:::exist
+    end
+
+    subgraph LEV["四槓桿強化"]
+        L1["✅ Step1 RAD-DINO gate<br/>LB 0.146"]:::done
+        L2["❌ Step2 imgsz1280 重訓<br/>0.180 vs 0.205<br/>⚠ 證偽污染(batch8→4+指標膨脹0.382)待replicate"]:::exist
+        L3["✅ Step3 NMS-mode + TTA<br/>LB 0.205 (+0.059 當前最佳)"]:::done
+        L4["⏳ Step4 多fold WBF<br/>異質 fold 種子 + CV-gate<br/>防同架構 −0.026 教訓"]:::todo
+        L5["✅ Step5 14-class 軟重排 α0.1<br/>LB 0.227pub / 0.207priv<br/>⚠ private plateau=overfit"]:::done
+        L6["✅ Step6 Aortic specialist class0 replace<br/>LB 0.247pub / 0.207priv<br/>⚠ public +0.020 private淨0=overfit"]:::done
+    end
+
+    subgraph SAM["SAM3（延後，off critical path）"]
+        SAM3["HF Sam3Model SDPA 路徑<br/>IoU>0.4 邊界精修 ~0 mAP<br/>plateau 後才碰"]:::deferred
+    end
+
+    subgraph OUT["提交"]
+        FINAL["PredictionString<br/>class_id conf xmin ymin xmax ymax<br/>原圖 px 座標<br/>Stage1 過濾 No-finding"]:::exist
+    end
+
+    PNG --> S1 & YEXP
+    FBOX --> YEXP
+    META --> YEXP
+    YEXP --> YTRAIN --> YW
+    YW --> L3 & L4
+    S1 --> L1
+    L3 --> FINAL
+    L4 --> FINAL
+    L5 --> FINAL
+    L6 --> FINAL
+    SAM3 -.-> FINAL

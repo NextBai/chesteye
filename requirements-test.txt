@@ -1,0 +1,29 @@
+# CI／驗證用的 CPU 最小依賴——**不要**放 torch、ultralytics、transformers。
+#
+# 這條分界是有原因的：`src/detect/*.py` 全部延遲 import torch（唯一例外是
+# `raddino_fuse.py` 與 `yolo_train.py` 那類明確需要 GPU 的模組），所以整個契約
+# 測試套件能在沒有 CUDA 的 runner 上跑完。`tests/test_inference_contract.py`
+# 有一條斷言專門盯著這件事——若有人在模組層把 torch 拉回來，CI 會紅而不是變慢。
+#
+# 下面這些套件之所以需要，是因為被測模組在模組層就 import 它們：
+#   numpy / pandas   → src.config、src.data.*、src.detect.* 的資料結構
+#   pyarrow          → 讀 fused_boxes.parquet 與 Stage-1 gate 快取（測試裡用暫存檔）
+#   scikit-learn     → src/detect/stage1_classifier.py（凍結特徵＋線性分類器）
+#   ensemble-boxes   → src/detect/wbf_ensemble.py 的核心融合函式
+#   opencv           → src/data/preprocess.py、features.py 的影像處理
+#   pydicom          → src/data/dicom_io.py（測試只 import，不讀 DICOM）
+#   PyYAML           → tools/repo_hygiene.py 讀 ci.yml 那類結構化檢查
+# 版本用下限而不是死釘：CI 只需能跑，訓練環境的確切版本由 requirements.txt 負責。
+# 2026-12-01 本地實測版本為 numpy 2.5.5、pandas 3.1.2、pyarrow 26.0.1、
+# scikit-learn 1.9.1、ensemble-boxes 1.0.11、opencv-python-headless 5.1.0.95、
+# pydicom 3.0.2、PyYAML 6.x（皆無 CUDA）。
+
+pytest>=8.0
+numpy>=2.0
+pandas>=2.2
+pyarrow>=17.0
+scikit-learn>=1.5
+ensemble-boxes>=1.0.9
+opencv-python-headless>=4.10
+pydicom>=3.0
+PyYAML>=6.0

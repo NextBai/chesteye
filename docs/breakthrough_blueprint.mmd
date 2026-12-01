@@ -1,0 +1,39 @@
+%%{init: {'theme':'base','themeVariables':{'primaryColor':'#1f2937','primaryTextColor':'#f9fafb','lineColor':'#9ca3af','fontSize':'13px'}}}%%
+flowchart TB
+    classDef root fill:#7f1d1d,color:#fee2e2,stroke:#dc2626
+    classDef hi fill:#064e3b,color:#d1fae5,stroke:#10b981
+    classDef mid fill:#1e3a8a,color:#bfdbfe,stroke:#3b82f6
+    classDef spec fill:#7c2d12,color:#fed7aa,stroke:#f97316
+    classDef defer fill:#374151,color:#d1d5db,stroke:#6b7280,stroke-dasharray:4 4
+    classDef dead fill:#1f2937,color:#9ca3af,stroke:#4b5563,stroke-dasharray:2 2
+
+    CUR["當前: YOLO26l imgsz1024<br/>真實 val mAP@0.4=0.1993 ≈ LB 0.205<br/>val 0.382 是 1.9x 失真(R8-10 dominated)"]:::root
+
+    CUR --> H1 & H3 & H4 & S1
+
+    subgraph HI["高信心 — 純 training-side，解釋先前證偽"]
+        H1["① Rare-annotator finetune<br/>R11-17 only (或 upweight)<br/>實測 rare-only: 0.198 / 0.207<br/>priv +0.008 (=final 0.207), pub −0.007<br/>⚠ private 已達 final, public 反退<br/>fits_constraint ✅ 純 label-sampling"]:::hi
+    end
+
+    subgraph MID["中信心 — 須 LB 驗 / 高工程"]
+        H3["③ Soft calibration gate<br/>soft-calibration: score=base*p(cls)^.1*p(find)^.1<br/>RAD-DINO 已有 prob (AUC .982/.919)<br/>metric 是 AUC-like rank-order<br/>⚠ inference-side 須 LB 驗"]:::mid
+        H4["④ BDC annotator-aware loss<br/>arXiv:2407.07958 本資料集 YOLOv7<br/>vs WBF-EARL +2.8 量化<br/>⚠ 高工程: 改 dataloader+loss"]:::mid
+    end
+
+    subgraph CHEAP["低風險配套"]
+        S1["⑤ multi_scale=0.25 (目前 off)<br/>⑥ 修 copy_paste no-op<br/>  (SAM3 生 mask 讓其生效)"]:::mid
+    end
+
+    subgraph DEFER["投機/延後"]
+        D1["SAM3-DETR 微調異質偵測器<br/>唯一非證偽 ensemble 路<br/>⚠ 高風險 未驗證破 0.20<br/>domain gap 大 DETR data-hungry"]:::spec
+        D2["SSOD mean-teacher<br/>full-label regime gain 小<br/>arXiv:2102.09480 低標籤才有 +6.8"]:::defer
+    end
+
+    H1 --> TARGET
+    H3 --> TARGET
+    H4 --> TARGET
+    S1 -.-> H1
+
+    TARGET["✅ 已達: recall95 gate = 私榜冠軍 0.222<br/>(sub_e_recall95, gap 0.013 近零 overfit)<br/>此鏈(0.247/0.207)是 public 優化, 私榜僅第 6<br/>rerank+specialist 疊 recall95 有害 (0.222→0.206)<br/>0.247 是 public overfit 不可信<br/>(pub/priv gap 0.040 = baseline 6.7x)<br/>0.314 三模型約束下不可達<br/>(需異質偵測器 ensemble, 已禁)"]:::root
+
+    DEAD["已證偽勿再提:<br/>同架構 WBF -0.026<br/>推論後處理 NMS/expand -0.022<br/>純肺裁切 / RAD-DINO 產 box<br/>imgsz1280+FrozenBN 0.180 (凍 ImageNet BN 有害)<br/>⚠ imgsz1280 證偽被 batch8→4 + 膨脹指標(0.382)污染, 待 replicate"]:::dead
