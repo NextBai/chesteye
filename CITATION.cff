@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use this code, the released weights, or the submission evidence, please cite this repository."
+title: "VinBigData Chest X-ray Abnormality Detection: RAD-DINO Gate with a Seven-Way YOLO26l Ensemble"
+abstract: "A single-detector-budget chest X-ray detection pipeline: a RAD-DINO stage-1 gate plus seven YOLO26l detectors fused by weighted box fusion, with the submission file kept for byte-level checks."
+authors:
+  - family-names: Bai
+    given-names: Lawrence
+repository-code: "https://github.com/NextBai/vinbigdata-cxr-detection"
+url: "https://huggingface.co/spaces/LawrenceBai/vinbigdata-results"
+license: AGPL-3.0
+version: 1.0.0
+date-released: "2026-12-04"
+keywords:
+  - chest X-ray
+  - medical imaging
+  - object detection
+  - ensemble learning
+  - RAD-DINO
