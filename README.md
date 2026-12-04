@@ -1,6 +1,6 @@
-# VinBigData 胸腔 X 光異常偵測 — 三模型級聯與 7-way WBF 集成
+# ChestEye — 胸腔 X 光異常偵測（VinBigData）
 
-[![CI](https://github.com/NextBai/vinbigdata-cxr-detection/actions/workflows/ci.yml/badge.svg)](https://github.com/NextBai/vinbigdata-cxr-detection/actions/workflows/ci.yml)
+[![CI](https://github.com/NextBai/chesteye/actions/workflows/ci.yml/badge.svg)](https://github.com/NextBai/chesteye/actions/workflows/ci.yml)
 [![License: AGPL-3.0](https://img.shields.io/badge/License-AGPL--3.0-blue.svg)](LICENSE)
 [![Model](https://img.shields.io/badge/🤗-model-yellow)](https://huggingface.co/LawrenceBai/vinbigdata-cxr-yolo26l)
 [![Results board](https://img.shields.io/badge/HF%20Space-results__board-orange)](https://huggingface.co/spaces/LawrenceBai/vinbigdata-results)
@@ -79,8 +79,8 @@ pub/priv gap              0.006 → 0.040（放大 6.7 倍）
 ## 快速開始
 
 ```bash
-git clone https://github.com/NextBai/vinbigdata-cxr-detection.git
-cd vinbigdata-cxr-detection
+git clone https://github.com/NextBai/chesteye.git
+cd chesteye
 python -m pip install -r requirements-test.txt   # CPU only，跑測試與閘門
 python -m pytest                                 # 105 passed, 11 skipped
 python tools/repo_hygiene.py && python tools/zh_variant_scan.py
@@ -130,8 +130,8 @@ python scripts/fetch_data.py --mkdirs
 
 | 專案 | 主題 | 指標 |
 |---|---|---|
-| [chest-xray-radlora](https://github.com/NextBai/chest-xray-radlora) | CXR 影像語言模型的參數高效微調 | 分類／報告 |
-| [cxr-grounded-report](https://github.com/NextBai/cxr-grounded-report) | 以偵測結果為條件的報告生成 | Grounding |
-| [pcb-defect-detection](https://github.com/NextBai/pcb-defect-detection) | PCB 缺陷偵測（小目標＋類不平衡） | mAP |
-| [seatrash-marine-debris](https://github.com/NextBai/seatrash-marine-debris) | 海洋廢棄物偵測（多偵測器異質集成） | mAP@50 |
-| vinbigdata-cxr-detection | 本倉：醫學偵測 + 單架構集成天花板 | mAP@0.4 |
+| [ChestTag](https://github.com/NextBai/chesttag) | CXR 影像語言模型的參數高效微調 | 分類／報告 |
+| [ChestNote](https://github.com/NextBai/chestnote) | 以偵測結果為條件的報告生成 | Grounding |
+| [BoardEye](https://github.com/NextBai/boardeye) | PCB 缺陷偵測（小目標＋類不平衡） | mAP |
+| [SeaTrash](https://github.com/NextBai/seatrash) | 海洋廢棄物偵測（多偵測器異質集成） | mAP@50 |
+| ChestEye | 本倉：醫學偵測 + 單架構集成天花板 | mAP@0.4 |

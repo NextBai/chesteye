@@ -1,6 +1,6 @@
-# VinBigData Chest X-ray Abnormality Detection — Three-Model Cascade and a 7-way WBF Ensemble
+# ChestEye — Chest X-ray Abnormality Detection (VinBigData)
 
-[![CI](https://github.com/NextBai/vinbigdata-cxr-detection/actions/workflows/ci.yml/badge.svg)](https://github.com/NextBai/vinbigdata-cxr-detection/actions/workflows/ci.yml)
+[![CI](https://github.com/NextBai/chesteye/actions/workflows/ci.yml/badge.svg)](https://github.com/NextBai/chesteye/actions/workflows/ci.yml)
 [![License: AGPL-3.0](https://img.shields.io/badge/License-AGPL--3.0-blue.svg)](LICENSE)
 [![Model](https://img.shields.io/badge/🤗-model-yellow)](https://huggingface.co/LawrenceBai/vinbigdata-cxr-yolo26l)
 [![Results board](https://img.shields.io/badge/HF%20Space-results__board-orange)](https://huggingface.co/spaces/LawrenceBai/vinbigdata-results)
@@ -87,8 +87,8 @@ val mAP@0.4 ≈ 0.1993, which tracks private, not public).
 ## Quick start
 
 ```bash
-git clone https://github.com/NextBai/vinbigdata-cxr-detection.git
-cd vinbigdata-cxr-detection
+git clone https://github.com/NextBai/chesteye.git
+cd chesteye
 python -m pip install -r requirements-test.txt   # CPU only — tests and gates
 python -m pytest                                 # 105 passed, 11 skipped (skips need the local feature cache or torch, not a GPU)
 python tools/repo_hygiene.py && python tools/zh_variant_scan.py
@@ -139,8 +139,8 @@ charts are on the results board at <https://huggingface.co/spaces/LawrenceBai/vi
 
 | project | topic | metric |
 |---|---|---|
-| [chest-xray-radlora](https://github.com/NextBai/chest-xray-radlora) | parameter-efficient fine-tuning of a CXR vision-language model | classification / reporting |
-| [cxr-grounded-report](https://github.com/NextBai/cxr-grounded-report) | report generation conditioned on detection output | grounding |
-| [pcb-defect-detection](https://github.com/NextBai/pcb-defect-detection) | PCB defect detection (small objects + class imbalance) | mAP |
-| [seatrash-marine-debris](https://github.com/NextBai/seatrash-marine-debris) | marine debris detection (heterogeneous detector ensemble) | mAP@50 |
-| vinbigdata-cxr-detection | this repo: medical detection, ceiling of a single-architecture ensemble | mAP@0.4 |
+| [ChestTag](https://github.com/NextBai/chesttag) | parameter-efficient fine-tuning of a CXR vision-language model | classification / reporting |
+| [ChestNote](https://github.com/NextBai/chestnote) | report generation conditioned on detection output | grounding |
+| [BoardEye](https://github.com/NextBai/boardeye) | PCB defect detection (small objects + class imbalance) | mAP |
+| [SeaTrash](https://github.com/NextBai/seatrash) | marine debris detection (heterogeneous detector ensemble) | mAP@50 |
+| ChestEye | this repo: medical detection, ceiling of a single-architecture ensemble | mAP@0.4 |

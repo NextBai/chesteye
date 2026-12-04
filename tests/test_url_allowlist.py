@@ -30,11 +30,11 @@ SKIP_DIR_PARTS = {".git", "node_modules", "__pycache__", ".pytest_cache"}
 
 # 自有資產（repo／model／Space）＋ README 的兄弟倉索引，逐條列明。
 ALLOW_PREFIXES = (
-    "https://github.com/NextBai/vinbigdata-cxr-detection",  # 本倉，含 /issues 與 CI badge
-    "https://github.com/NextBai/chest-xray-radlora",  # 兄弟倉：CXR 分類／報告
-    "https://github.com/NextBai/cxr-grounded-report",  # 兄弟倉：CXRxVLM 報告線
-    "https://github.com/NextBai/pcb-defect-detection",  # 兄弟倉：PCB 瑕疵偵測
-    "https://github.com/NextBai/seatrash-marine-debris",  # 兄弟倉：海廢影像辨識
+    "https://github.com/NextBai/chesteye",  # 本倉，含 /issues 與 CI badge
+    "https://github.com/NextBai/chesttag",  # 兄弟倉：CXR 分類／報告
+    "https://github.com/NextBai/chestnote",  # 兄弟倉：CXRxVLM 報告線
+    "https://github.com/NextBai/boardeye",  # 兄弟倉：PCB 瑕疵偵測
+    "https://github.com/NextBai/seatrash",  # 兄弟倉：海廢影像辨識
     "https://huggingface.co/LawrenceBai/vinbigdata-cxr-yolo26l",  # 權重倉
     "https://huggingface.co/spaces/LawrenceBai/vinbigdata-results",  # 靜態結果板
 )

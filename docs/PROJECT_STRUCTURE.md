@@ -1,7 +1,7 @@
 # 專案結構與模組依賴
 
 ```
-vinbigdata-cxr-detection/
+chesteye/
 ├── README.md / README.en.md         中英雙語入口（同一份內容，不是翻譯註腳）
 ├── LICENSE                          AGPL-3.0 全文（選用理由見 docs/LICENSE_AND_ATTRIBUTION.md §1）
 ├── pyproject.toml                   只有 pytest 設定（testpaths / -q / gpu marker），非 packaging 檔

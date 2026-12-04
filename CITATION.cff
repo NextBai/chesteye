@@ -5,7 +5,7 @@ abstract: "A single-detector-budget chest X-ray detection pipeline: a RAD-DINO s
 authors:
   - family-names: Bai
     given-names: Lawrence
-repository-code: "https://github.com/NextBai/vinbigdata-cxr-detection"
+repository-code: "https://github.com/NextBai/chesteye"
 url: "https://huggingface.co/spaces/LawrenceBai/vinbigdata-results"
 license: AGPL-3.0
 version: 1.0.0
