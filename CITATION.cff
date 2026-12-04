@@ -6,7 +6,7 @@ authors:
   - family-names: Bai
     given-names: Lawrence
 repository-code: "https://github.com/NextBai/chesteye"
-url: "https://huggingface.co/spaces/LawrenceBai/vinbigdata-results"
+url: "https://huggingface.co/spaces/LawrenceBai/chesteye-results"
 license: AGPL-3.0
 version: 1.0.0
 date-released: "2026-12-04"

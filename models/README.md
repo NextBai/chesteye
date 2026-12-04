@@ -3,13 +3,13 @@
 四支 YOLO26l 檢查點合計 **212,278,852 bytes（約 212 MB）**，超出「程式碼倉庫」應有的
 體積，而且它們是訓練產出、不是原始資料，因此發佈在 Hugging Face model repo：
 
-**https://huggingface.co/LawrenceBai/vinbigdata-cxr-yolo26l**
+**https://huggingface.co/LawrenceBai/chesteye**
 
 （Hugging Face 帳號 `LawrenceBai` 與本倉 GitHub 帳號 `NextBai` 為同一人，下載指令請用前者。）
 
 ```bash
 pip install -U huggingface_hub
-hf download LawrenceBai/vinbigdata-cxr-yolo26l \
+hf download LawrenceBai/chesteye \
     --local-dir . \
     --include "runs/detect/vinbig/**"
 python scripts/fetch_data.py --verify-only    # 4 支都應顯示 OK

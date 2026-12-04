@@ -2,8 +2,8 @@
 
 [![CI](https://github.com/NextBai/chesteye/actions/workflows/ci.yml/badge.svg)](https://github.com/NextBai/chesteye/actions/workflows/ci.yml)
 [![License: AGPL-3.0](https://img.shields.io/badge/License-AGPL--3.0-blue.svg)](LICENSE)
-[![Model](https://img.shields.io/badge/🤗-model-yellow)](https://huggingface.co/LawrenceBai/vinbigdata-cxr-yolo26l)
-[![Results board](https://img.shields.io/badge/HF%20Space-results__board-orange)](https://huggingface.co/spaces/LawrenceBai/vinbigdata-results)
+[![Model](https://img.shields.io/badge/🤗-model-yellow)](https://huggingface.co/LawrenceBai/chesteye)
+[![Results board](https://img.shields.io/badge/HF%20Space-results__board-orange)](https://huggingface.co/spaces/LawrenceBai/chesteye-results)
 
 > 一個**只做偵測**（框＋類別＋信心）的醫學影像管線：在 Kaggle *VinBigData Chest X-ray
 > Abnormalities Detection* 上用**單一偵測器架構**的限制條件，靠異質性集成把
@@ -11,8 +11,8 @@
 
 > **零安裝速覽**：成績鏈、逐類實測、提交檔校驗碼與證偽清單都整理成中英可切換的純靜態結果板，
 > 託管在 Hugging Face 的免費 **Static** Space（Gradio／Docker Space 的免費 CPU 額度需要 PRO，
-> 故選零依賴的靜態方案）：<https://huggingface.co/spaces/LawrenceBai/vinbigdata-results>。
-> 權重在 <https://huggingface.co/LawrenceBai/vinbigdata-cxr-yolo26l>。
+> 故選零依賴的靜態方案）：<https://huggingface.co/spaces/LawrenceBai/chesteye-results>。
+> 權重在 <https://huggingface.co/LawrenceBai/chesteye>。
 > GitHub 帳號是 `NextBai`、Hugging Face 帳號是 `LawrenceBai`，同一人的兩套身分。
 
 [繁體](README.md) | [English](README.en.md)
@@ -97,9 +97,9 @@ python scripts/fetch_data.py --mkdirs
 不想跑模型也想驗成果：`docs/evidence/sub_wbf7_raretta_iou025.csv` 就是當初上傳的那份
 提交檔（SHA256 `157c0c99…af2bda`，見 `data/MANIFEST.json`），可直接傳 Kaggle 覆核
 0.274／0.253。權重在 Hugging Face 的
-[`LawrenceBai/vinbigdata-cxr-yolo26l`](https://huggingface.co/LawrenceBai/vinbigdata-cxr-yolo26l)，
+[`LawrenceBai/chesteye`](https://huggingface.co/LawrenceBai/chesteye)，
 下載指令與逐檔 SHA256 見 [models/README.md](models/README.md)；想直接看圖表就到結果板
-<https://huggingface.co/spaces/LawrenceBai/vinbigdata-results>。
+<https://huggingface.co/spaces/LawrenceBai/chesteye-results>。
 
 ## 文件地圖
 

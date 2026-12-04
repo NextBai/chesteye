@@ -2,8 +2,8 @@
 
 [![CI](https://github.com/NextBai/chesteye/actions/workflows/ci.yml/badge.svg)](https://github.com/NextBai/chesteye/actions/workflows/ci.yml)
 [![License: AGPL-3.0](https://img.shields.io/badge/License-AGPL--3.0-blue.svg)](LICENSE)
-[![Model](https://img.shields.io/badge/🤗-model-yellow)](https://huggingface.co/LawrenceBai/vinbigdata-cxr-yolo26l)
-[![Results board](https://img.shields.io/badge/HF%20Space-results__board-orange)](https://huggingface.co/spaces/LawrenceBai/vinbigdata-results)
+[![Model](https://img.shields.io/badge/🤗-model-yellow)](https://huggingface.co/LawrenceBai/chesteye)
+[![Results board](https://img.shields.io/badge/HF%20Space-results__board-orange)](https://huggingface.co/spaces/LawrenceBai/chesteye-results)
 
 > A **detection-only** medical imaging pipeline (box + class + confidence): on the Kaggle
 > *VinBigData Chest X-ray Abnormalities Detection* competition, heterogeneous ensembling
@@ -14,8 +14,8 @@
 > and the list of refuted experiments live on a bilingual static results board hosted on
 > Hugging Face's free **Static** Space (a Gradio or Docker Space needs PRO even for the free
 > CPU quota, which is why the board is a dependency-free static page):
-> <https://huggingface.co/spaces/LawrenceBai/vinbigdata-results>.
-> Weights: <https://huggingface.co/LawrenceBai/vinbigdata-cxr-yolo26l>.
+> <https://huggingface.co/spaces/LawrenceBai/chesteye-results>.
+> Weights: <https://huggingface.co/LawrenceBai/chesteye>.
 > `NextBai` is the GitHub account and `LawrenceBai` the Hugging Face account — same person.
 
 [繁體中文](README.md) | [English](README.en.md)
@@ -105,9 +105,9 @@ python scripts/fetch_data.py --mkdirs
 You can verify the result without running any model: `docs/evidence/sub_wbf7_raretta_iou025.csv`
 is the file that was uploaded (SHA256 `157c0c99…af2bda`, recorded in `data/MANIFEST.json`).
 Upload it to Kaggle to reproduce 0.274 / 0.253. The weights live in the Hugging Face repo
-[`LawrenceBai/vinbigdata-cxr-yolo26l`](https://huggingface.co/LawrenceBai/vinbigdata-cxr-yolo26l);
+[`LawrenceBai/chesteye`](https://huggingface.co/LawrenceBai/chesteye);
 download commands and per-file SHA256 are in [models/README.md](models/README.md), and the
-charts are on the results board at <https://huggingface.co/spaces/LawrenceBai/vinbigdata-results>.
+charts are on the results board at <https://huggingface.co/spaces/LawrenceBai/chesteye-results>.
 
 ## Documentation map
 

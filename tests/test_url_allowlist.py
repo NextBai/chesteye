@@ -35,8 +35,8 @@ ALLOW_PREFIXES = (
     "https://github.com/NextBai/chestnote",  # 兄弟倉：CXRxVLM 報告線
     "https://github.com/NextBai/boardeye",  # 兄弟倉：PCB 瑕疵偵測
     "https://github.com/NextBai/seatrash",  # 兄弟倉：海廢影像辨識
-    "https://huggingface.co/LawrenceBai/vinbigdata-cxr-yolo26l",  # 權重倉
-    "https://huggingface.co/spaces/LawrenceBai/vinbigdata-results",  # 靜態結果板
+    "https://huggingface.co/LawrenceBai/chesteye",  # 權重倉
+    "https://huggingface.co/spaces/LawrenceBai/chesteye-results",  # 靜態結果板
 )
 
 _BOUNDARY = "/#:?"
