@@ -86,7 +86,7 @@ src/eval/                診斷探針（不產出提交檔）
 
 測試的設計原則：**不需要 GPU、不需要資料也能跑**。凡涉及 DICOM／PNG／特徵的測試都用
 合成的小張量或暫存檔，真的需要本地檔案的則在缺席時 skip 而非 fail。以
-`requirements-test.txt` 裝出的乾淨環境跑，分佈是 **105 passed／11 skipped**，11 個 skip
+`requirements-test.txt` 裝出的乾淨環境跑，分佈是 **112 passed／11 skipped**，11 個 skip
 全數與 GPU 無關：10 個是 `test_features_dataset.py` 要讀本地 RAD-DINO 特徵快取（`.npy`
 檔，競賽影像的衍生物，不在倉裡也不進倉），1 個是 `test_yolo_train_frozenbn.py` 要碰真實
 的 `torch.nn.Module`（CPU 版就夠，但 torch 不在 CPU 清單裡）。skipped 不是債——拿到
