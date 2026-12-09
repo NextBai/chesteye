@@ -82,7 +82,7 @@ pub/priv gap              0.006 → 0.040（放大 6.7 倍）
 git clone https://github.com/NextBai/chesteye.git
 cd chesteye
 python -m pip install -r requirements-test.txt   # CPU only，跑測試與閘門
-python -m pytest                                 # 105 passed, 11 skipped
+python -m pytest                                 # 112 passed, 11 skipped
 python tools/repo_hygiene.py && python tools/zh_variant_scan.py
 ```
 
